@@ -2,10 +2,12 @@ module Text.IParse.Lexer.Token where
 
 import qualified Data.Vector as Vector
 import Data.Vector (Vector)
+import Text.IParse.Cursor
 import Text.IParse.Stream
 import Text.IParse.Span
 import Data.Text (Text)
 import Data.Bifunctor
+import Text.IParse
 
 data Token = Token TokenTree Span
   deriving ( Show
@@ -79,3 +81,6 @@ instance Stream Tokens where
   length (Token _ (Span lo hi)) = hi - lo
   uncons (Tokens vec)           = second Tokens <$> Vector.uncons vec
   taking i (Tokens vec)           = Tokens (Vector.take i vec)
+
+tt :: IParse k e (Cursor Tokens) TokenTree
+tt = (\(Token tt _) -> tt) <$> token
