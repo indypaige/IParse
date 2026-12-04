@@ -96,7 +96,10 @@ token' :: Diag e => Lexer k e Token
 token' = uncurry Token <$> spanned tokenTree
 
 lexTill :: Diag e => (Char -> Bool) -> Lexer k e (Cursor Tokens)
-lexTill f = region (Tokens . Vector.fromList <$> many (f `thenNot` token')) >>= withStream
+lexTill f = do
+  pos <- getPos
+  tok <- Tokens . Vector.fromList <$> many (f `thenNot` token')
+  pure (Cursor pos tok)
 
 lexer :: Diag e => Lexer k e (Cursor Tokens)
 lexer = region (Tokens . Vector.fromList <$> many token' <* eof) >>= withStream
