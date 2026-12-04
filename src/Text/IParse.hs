@@ -80,3 +80,9 @@ sepBy p sep = sepBy1 p sep <|> pure []
 
 sepBy1 :: Alternative m => m a -> m sep -> m [a]
 sepBy1 p sep = (:) <$> p <*> many (sep *> p)
+
+sepEndBy :: Alternative f => f a -> f sep -> f [a]
+sepEndBy p sep = sepEndBy1 p sep <|> pure []
+
+sepEndBy1 :: Alternative f => f a -> f sep -> f [a]
+sepEndBy1 p sep = (:) <$> p <*> many (sep *> p) <* optional sep
