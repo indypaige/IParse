@@ -4,7 +4,7 @@ import qualified Data.Bifunctor as Bi
 import qualified Data.Text as Text
 import Prelude hiding (id, (.))
 import Control.Applicative
-import Text.IParse.TCont
+import Text.IParse.QCont
 import Text.IParse.Diag
 import Data.Text (Text)
 import Control.Category
@@ -13,13 +13,13 @@ import Control.Arrow
 import Data.Either
 import Data.String
 
-data IParse k e t a = IParse { runIParse :: t -> TCont k e (a, t) }
+data IParse k e t a = IParse { runIParse :: t -> QCont k e (a, t) }
 
-instance Diag e => Alternative (IParse k e t) where
-  empty   = fail "empty"
+instance Alternative (IParse k e t) where
+  empty   = IParse $ const empty
   f <|> g = IParse ((<|>) <$> runIParse f <*> runIParse g)
 
-instance Diag e => MonadPlus (IParse k e t) where
+instance MonadPlus (IParse k e t) where
   mzero = empty
   mplus = (<|>)
 
@@ -45,22 +45,22 @@ instance Monad (IParse k e t) where
 instance Category (IParse k e) where
   id                  = IParse \t -> pure (t, t)
   IParse f . IParse g = IParse \t ->
-                                 TCont \h j l ->
-                                         runTCont (g t) (\(x, k) ->
-                                                           runTCont (f x) (\(y, _) -> h (y, k)) j l) j l
+                                 QCont \h i j l ->
+                                         runQCont (g t) (\(x, k) ->
+                                                           runQCont (f x) (\(y, _) -> h (y, k)) i j l) i j l
 
 instance Arrow (IParse k e) where
-  arr f = IParse \t -> pure (f t, undefined)
+  arr f = IParse \t -> pure (f t, t)
   IParse f *** IParse g = IParse \(a, b) ->
-                                   TCont \h j k ->
-                                           runTCont (f a) (\(a', ka) ->
-                                                             runTCont (g b) (\(b', kb) ->
-                                                                               h ((a', b'), (ka, kb))) j k) j k
+                                   QCont \h i j k ->
+                                           runQCont (f a) (\(a', ka) ->
+                                                             runQCont (g b) (\(b', kb) ->
+                                                                               h ((a', b'), (ka, kb))) i j k) i j k
 
-parse :: IParse k e t a -> t -> (a -> k) -> (e -> k) -> (e -> k) -> k
-parse p s = runTCont (runIParse p s) . (. fst)
+parse :: IParse k e t a -> t -> (a -> k) -> k -> (e -> k) -> (e -> k) -> k
+parse p s = runQCont (runIParse p s) . (. fst)
 
-doParse :: IParse (Either e a) e t a -> t -> Either e a
+doParse :: IParse (Result e a) e t a -> t -> Result e a
 doParse p s = invokeUnsafe (fst <$> runIParse p s)
 
 failWith :: e -> IParse k e t a
@@ -72,7 +72,5 @@ fatalWith e = IParse $ const $ throwFatal e
 try :: Diag e => IParse k e t a -> IParse k e t (Maybe a)
 try p = (Just <$> p) <|> pure Nothing
 
-notFollowedBy :: Diag e => e -> IParse k e t a -> IParse k e t ()
-notFollowedBy e p = try p >>= \case
-  Nothing -> pure ()
-  Just _  -> failWith e
+orFatal :: Diag e => IParse k e t a -> e -> IParse k e t a
+p `orFatal` e = p <|> fatalWith e

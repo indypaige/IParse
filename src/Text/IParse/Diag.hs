@@ -14,3 +14,12 @@ instance Diag String where
 
 instance Diag Text where
   fromText = id
+
+data Failure
+  = Located Text Span
+  | Message Text
+  deriving Show
+
+instance Diag Failure where
+  withSpan = Located
+  fromText = Message

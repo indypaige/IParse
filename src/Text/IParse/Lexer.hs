@@ -15,14 +15,16 @@ import Text.IParse
 
 type Lexer k e a = IParse k e (Cursor Text) a
 
-between :: Diag e => Char -> Char -> Lexer k e a -> Lexer k e a
-between l r p = tchar l *> p <* closing
+between :: Diag e => Char -> Char -> Lexer k e (Cursor Tokens)
+between l r = tchar l *> lexTill (== r) <* closing
   where
     closing = do
-      pos <- getPos
-      tchar r <|> fatalWith (withSpan "unterminated delimiter" (Span pos pos))
+      (next, span) <- spanned peek
+      case next of
+        Nothing -> fatalWith (withSpan "unterminated delimiter" span)
+        Just _  -> tchar r `orFatal` withSpan "mismatched delimiter" span
 
-parens, braces, single, quotes, square :: Diag e => Lexer k e a -> Lexer k e a
+parens, braces, single, quotes, square :: Diag e => Lexer k e (Cursor Tokens)
 single = between '\'' '\''
 parens = between '(' ')'
 braces = between '{' '}'
@@ -42,11 +44,11 @@ tokenTree = msum [ number
                  , square'
                  ]
   where
-    parens' = Group Parens <$> parens lexer
-    single' = Group Single <$> single lexer
-    braces' = Group Braces <$> braces lexer
-    quotes' = Group Quotes <$> quotes lexer
-    square' = Group Square <$> square lexer
+    parens' = Group Parens <$> parens
+    single' = Group Single <$> single
+    braces' = Group Braces <$> braces
+    quotes' = Group Quotes <$> quotes
+    square' = Group Square <$> square
 
     number  = Glyph
               . Number
@@ -92,6 +94,9 @@ tokenTree = msum [ number
 
 token' :: Diag e => Lexer k e Token
 token' = uncurry Token <$> spanned tokenTree
+
+lexTill :: Diag e => (Char -> Bool) -> Lexer k e (Cursor Tokens)
+lexTill f = Tokens . Vector.fromList <$> many (f `thenNot` token') >>= withStream
 
 lexer :: Diag e => Lexer k e (Cursor Tokens)
 lexer = Tokens . Vector.fromList <$> many token' <* eof >>= withStream

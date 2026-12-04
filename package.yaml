@@ -23,6 +23,7 @@ default-extensions:
   - BlockArguments
   - KindSignatures
   - NamedFieldPuns
+  - DeriveFunctor
   - TypeOperators
   - DeriveGeneric
   - TupleSections

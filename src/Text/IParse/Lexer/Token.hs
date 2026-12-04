@@ -61,8 +61,6 @@ data Glyph
   | At
   | Eq
   | Lt
-  | Sq
-  | Dq
   | Gt
   | Or
   deriving ( Show

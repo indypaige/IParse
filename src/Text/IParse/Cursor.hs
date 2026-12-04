@@ -5,6 +5,7 @@ import Text.IParse.Stream (Stream(..))
 import Control.Category (id)
 import Prelude hiding (id)
 import Control.Applicative
+import Text.IParse.QCont
 import Data.Text (Text)
 import Text.IParse.Diag
 import Text.IParse.Span
@@ -67,3 +68,18 @@ mapCursor f = IParse \c -> pure ((), f c)
 
 reset :: IParse k e (Cursor t) ()
 reset = mapCursor (\(Cursor p r) -> Cursor 0 r)
+
+anyItemBut :: (Stream t, Diag e)
+           => (Item t -> Bool)
+           -> IParse k e (Cursor t) (Item t)
+anyItemBut f = peek >>= \case
+  Just x | f x -> empty
+  _            -> token
+
+thenNot :: (Stream t, Diag e)
+          => (Item t -> Bool)
+          -> IParse k e (Cursor t) a
+          -> IParse k e (Cursor t) a
+thenNot f p = peek >>= \case
+  Just x | f x -> empty
+  _            -> p

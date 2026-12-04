@@ -15,9 +15,9 @@ library
       Text.IParse.Diag
       Text.IParse.Lexer
       Text.IParse.Lexer.Token
+      Text.IParse.QCont
       Text.IParse.Span
       Text.IParse.Stream
-      Text.IParse.TCont
   hs-source-dirs:
       src
   default-extensions:
@@ -42,6 +42,7 @@ library
       BlockArguments
       KindSignatures
       NamedFieldPuns
+      DeriveFunctor
       TypeOperators
       DeriveGeneric
       TupleSections
