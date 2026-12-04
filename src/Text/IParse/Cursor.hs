@@ -23,13 +23,13 @@ data Cursor t = Cursor
 getPos :: IParse k e (Cursor t) Int
 getPos = cursorPos <$> id
 
-spanned :: IParse k e (Cursor t) a
+spanned :: Stream t
+        => IParse k e (Cursor t) a
         -> IParse k e (Cursor t) (a, Span)
 spanned p = do
   lo <- getPos
-  a  <- p
-  hi <- getPos
-  pure (a, Span lo hi)
+  (xs, x) <- match p
+  pure (x, Span lo (lo + Stream.sizeof xs))
 
 token :: forall t k e. Stream t => IParse k e (Cursor t) (Item t)
 token = IParse \(Cursor p t) -> case Stream.uncons t of
