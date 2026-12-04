@@ -54,3 +54,6 @@ match :: Stream t
 match p = IParse \(Cursor pos input) -> do
   (a, Cursor end rest) <- runIParse p (Cursor pos input)
   pure ((Stream.taking (end - pos) input, a), Cursor end rest)
+
+withStream :: t -> IParse k e (Cursor t) (Cursor t)
+withStream t = (\c -> c { cursorRem = t }) <$> id
