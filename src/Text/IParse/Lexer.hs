@@ -93,5 +93,5 @@ tokenTree = msum [ number
 token' :: Diag e => Lexer k e Token
 token' = uncurry Token <$> spanned tokenTree
 
-lexer :: Diag e => Lexer k e Tokens
-lexer = Tokens . Vector.fromList <$> many token' <* eof
+lexer :: Diag e => Lexer k e (Cursor Tokens)
+lexer = Tokens . Vector.fromList <$> many token' <* eof >>= withStream

@@ -14,6 +14,10 @@ data Cursor t = Cursor
  { cursorPos :: Int
  , cursorRem :: t
  }
+ deriving ( Show
+          , Ord
+          , Eq
+          )
 
 getPos :: IParse k e (Cursor t) Int
 getPos = cursorPos <$> id
@@ -55,5 +59,11 @@ match p = IParse \(Cursor pos input) -> do
   (a, Cursor end rest) <- runIParse p (Cursor pos input)
   pure ((Stream.taking (end - pos) input, a), Cursor end rest)
 
-withStream :: t -> IParse k e (Cursor t) (Cursor t)
+withStream :: a -> IParse k e (Cursor t) (Cursor a)
 withStream t = (\c -> c { cursorRem = t }) <$> id
+
+mapCursor :: (Cursor t -> Cursor t) -> IParse k e (Cursor t) ()
+mapCursor f = IParse \c -> pure ((), f c)
+
+reset :: IParse k e (Cursor t) ()
+reset = mapCursor (\(Cursor p r) -> Cursor 0 r)
