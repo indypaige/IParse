@@ -3,6 +3,7 @@ module Text.IParse.Lexer where
 import qualified Data.Vector as Vector
 import Data.Char hiding (Space)
 import Text.IParse.Lexer.Token
+import Data.List (singleton)
 import Control.Applicative
 import Text.IParse.Cursor
 import Text.IParse.Diag
@@ -42,7 +43,8 @@ quotes = between '"' '"'
 square = between '[' ']'
 
 tokenTree :: Lexer k TokenTree
-tokenTree = msum [ ident
+tokenTree = msum [ number
+                 , ident
                  , glyph'
                  , line
                  , space
@@ -58,6 +60,11 @@ tokenTree = msum [ ident
     braces' = Group Braces <$> braces (many token')
     quotes' = Group Quotes <$> quotes (many token')
     square' = Group Square <$> square (many token')
+
+    number  = Glyph
+              . Number
+              . foldl (\x y -> x*10+y) 0
+              <$> some (read . singleton <$> satisfy isDigit)
 
     glyph'  = Glyph <$> glyph
       where

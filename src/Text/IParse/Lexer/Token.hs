@@ -34,7 +34,8 @@ data TokenTree
            )
 
 data Glyph
-  = Backslash
+  = Number Integer
+  | Backslash
   | Backtick
   | Question
   | Percent
