@@ -32,6 +32,3 @@ invokeUnsafe k = runTCont k Right Left Left
 
 wrap :: Either e a -> TCont k e a
 wrap = either throw pure
-
-dfix :: (Either e a -> TCont (Either e a) e a) -> TCont k e a
-dfix f = let ea = runTCont (f ea) Right Left Left in wrap ea

@@ -63,9 +63,6 @@ parse p s = runTCont (runIParse p s) . (. fst)
 doParse :: IParse (Either e a) e t a -> t -> Either e a
 doParse p s = invokeUnsafe (fst <$> runIParse p s)
 
-pfix :: (a -> IParse (Either e (a, t)) e t a) -> IParse k e t a
-pfix f = IParse (dfix . flip (runIParse . f . fst . fromRight undefined))
-
 failWith :: e -> IParse k e t a
 failWith e = IParse $ const $ throw e
 
