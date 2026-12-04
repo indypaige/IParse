@@ -25,7 +25,7 @@ data Delim
            )
 
 data TokenTree
-  = Group Delim [Token]
+  = Group Delim Tokens
   | Glyph Glyph
   | Ident Text
   deriving ( Show

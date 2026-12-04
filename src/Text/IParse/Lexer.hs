@@ -42,11 +42,11 @@ tokenTree = msum [ number
                  , square'
                  ]
   where
-    parens' = Group Parens <$> parens (many token')
-    single' = Group Single <$> single (many token')
-    braces' = Group Braces <$> braces (many token')
-    quotes' = Group Quotes <$> quotes (many token')
-    square' = Group Square <$> square (many token')
+    parens' = Group Parens <$> parens lexer
+    single' = Group Single <$> single lexer
+    braces' = Group Braces <$> braces lexer
+    quotes' = Group Quotes <$> quotes lexer
+    square' = Group Square <$> square lexer
 
     number  = Glyph
               . Number
