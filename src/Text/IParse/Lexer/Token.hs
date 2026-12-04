@@ -5,6 +5,7 @@ import Data.Vector (Vector)
 import Text.IParse.Cursor
 import Text.IParse.Stream
 import Text.IParse.Span
+import Text.IParse.Diag
 import Data.Text (Text)
 import Data.Bifunctor
 import Text.IParse
@@ -84,3 +85,6 @@ instance Stream Tokens where
 
 tt :: IParse k e (Cursor Tokens) TokenTree
 tt = (\(Token tt _) -> tt) <$> token
+
+is :: Diag e => (TokenTree -> Bool) -> IParse k e (Cursor Tokens) Token
+is f = satisfy (\(Token tt _) -> f tt)
