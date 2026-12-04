@@ -10,4 +10,4 @@ data Span = Span
            )
 
 instance Semigroup Span where
-  Span lo _ <> Span _ hi = Span lo hi
+  Span lo hi <> Span lo' hi' = Span (min lo lo') (max hi hi')
