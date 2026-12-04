@@ -88,3 +88,7 @@ tt = (\(Token tt _) -> tt) <$> token
 
 is :: Diag e => (TokenTree -> Bool) -> IParse k e (Cursor Tokens) Token
 is f = satisfy (\(Token tt _) -> f tt)
+
+isNumber :: TokenTree -> Bool
+isNumber (Glyph (Number _)) = True
+isNumber _                  = False
