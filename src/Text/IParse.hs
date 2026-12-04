@@ -74,3 +74,9 @@ try p = (Just <$> p) <|> pure Nothing
 
 orFatal :: Diag e => IParse k e t a -> e -> IParse k e t a
 p `orFatal` e = p <|> fatalWith e
+
+sepBy :: Alternative m => m a -> m sep -> m [a]
+sepBy p sep = sepBy1 p sep <|> pure []
+
+sepBy1 :: Alternative m => m a -> m sep -> m [a]
+sepBy1 p sep = (:) <$> p <*> many (sep *> p)
