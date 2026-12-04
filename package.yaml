@@ -1,0 +1,42 @@
+name: indigo
+spec-version: 0.36.0
+
+default-extensions:
+  - GeneralizedNewtypeDeriving
+  - UndecidableSuperClasses
+  - TypeFamilyDependencies
+  - FunctionalDependencies
+  - MultiParamTypeClasses
+  - UndecidableInstances
+  - ScopedTypeVariables
+  - StandaloneDeriving
+  - DerivingStrategies
+  - OverloadedStrings
+  - FlexibleInstances
+  - TypeApplications
+  - FlexibleContexts
+  - RecordWildCards
+  - PatternSynonyms
+  - ConstraintKinds
+  - TemplateHaskell
+  - BlockArguments
+  - KindSignatures
+  - NamedFieldPuns
+  - TypeOperators
+  - DeriveGeneric
+  - TupleSections
+  - ViewPatterns
+  - TypeFamilies
+  - LambdaCase
+  - RankNTypes
+  - PolyKinds
+  - DataKinds
+  - Arrows
+  - GADTs
+
+dependencies:
+  - text
+  - base
+
+library:
+  source-dirs: src
