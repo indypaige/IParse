@@ -79,8 +79,14 @@ instance Stream Tokens where
 
   length (Token _ (Span lo hi)) = hi - lo
   uncons (Tokens vec)           = second Tokens <$> Vector.uncons vec
-  taking n (Tokens vec)         = Tokens (Vector.take n vec)
   sfoldl f z (Tokens vec)       = Vector.foldl' f z vec
+  taking n (Tokens vec)         = Tokens (Vector.fromList (f n (Vector.toList vec)))
+    where
+      f n (x@(Token _ (Span lo hi)):xs)
+        | n <= 0    = []
+        | otherwise = x : f (n - (hi - lo)) xs
+
+      f _ [] = []
 
 tt :: IParse k e (Cursor Tokens) TokenTree
 tt = (\(Token tt _) -> tt) <$> token
