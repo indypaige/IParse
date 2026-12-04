@@ -1,0 +1,80 @@
+module Text.IParse.Lexer.Token where
+
+import qualified Data.Vector as Vector
+import Data.Vector (Vector)
+import Text.IParse.Stream
+import Text.IParse.Span
+import Data.Text (Text)
+import Data.Bifunctor
+
+data Token = Token TokenTree Span
+  deriving ( Show
+           , Ord
+           , Eq
+           )
+
+data Delim
+  = Parens
+  | Braces
+  | Square
+  | Quotes
+  | Single
+  deriving ( Show
+           , Ord
+           , Eq
+           )
+
+data TokenTree
+  = Group Delim [Token]
+  | Glyph Glyph
+  | Ident Text
+  deriving ( Show
+           , Ord
+           , Eq
+           )
+
+data Glyph
+  = Backslash
+  | Backtick
+  | Question
+  | Percent
+  | Dollar
+  | Space
+  | Slash
+  | Comma
+  | Colon
+  | Pound
+  | Caret
+  | Minus
+  | Tilde
+  | Line
+  | Semi
+  | Plus
+  | Star
+  | Bang
+  | Dot
+  | And
+  | At
+  | Eq
+  | Lt
+  | Sq
+  | Dq
+  | Gt
+  | Or
+  deriving ( Show
+           , Ord
+           , Eq
+           )
+
+newtype Tokens = Tokens (Vector Token)
+  deriving ( Show
+           , Ord
+           , Eq
+           )
+
+instance Stream Tokens where
+  type Item Tokens = Token
+
+  length (Token _ (Span lo hi)) = hi - lo
+  uncons (Tokens vec)           = second Tokens <$> Vector.uncons vec
+  taking i (Tokens vec)           = Tokens (Vector.take i vec)

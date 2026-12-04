@@ -1,4 +1,4 @@
-name: IParse2
+name: IParse
 spec-version: 0.36.0
 
 default-extensions:
@@ -8,6 +8,7 @@ default-extensions:
   - FunctionalDependencies
   - MultiParamTypeClasses
   - UndecidableInstances
+  - AllowAmbiguousTypes
   - ScopedTypeVariables
   - StandaloneDeriving
   - DerivingStrategies
@@ -35,6 +36,7 @@ default-extensions:
   - GADTs
 
 dependencies:
+  - vector
   - text
   - base
 

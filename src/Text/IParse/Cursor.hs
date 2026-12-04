@@ -1,0 +1,56 @@
+module Text.IParse.Cursor where
+
+import qualified Text.IParse.Stream as Stream
+import Text.IParse.Stream (Stream(..))
+import Control.Category (id)
+import Prelude hiding (id)
+import Control.Applicative
+import Data.Text (Text)
+import Text.IParse.Diag
+import Text.IParse.Span
+import Text.IParse
+
+data Cursor t = Cursor
+ { cursorPos :: Int
+ , cursorRem :: t
+ }
+
+getPos :: IParse k e (Cursor t) Int
+getPos = cursorPos <$> id
+
+spanned :: IParse k e (Cursor t) a
+        -> IParse k e (Cursor t) (a, Span)
+spanned p = do
+  lo <- getPos
+  a  <- p
+  hi <- getPos
+  pure (a, Span lo hi)
+
+token :: forall t k e. Stream t => IParse k e (Cursor t) (Item t)
+token = IParse \(Cursor p t) -> case Stream.uncons t of
+                       Nothing      -> empty
+                       Just (x, xs) -> pure (x, Cursor (p + Stream.length @t x) xs)
+
+peek :: Stream t => IParse k e (Cursor t) (Maybe (Item t))
+peek = IParse \c@(Cursor p t) -> pure (fst <$> uncons t, c)
+
+eof :: (Stream t, Diag e) => IParse k e (Cursor t) ()
+eof = do
+  (a, span) <- spanned peek
+
+  case a of
+    Nothing -> pure ()
+    Just i  -> failWith (withSpan "expected end of file" span)
+
+satisfy :: (Diag e, Stream t) => (Item t -> Bool) -> IParse k e (Cursor t) (Item t)
+satisfy f = token >>= \i -> if f i then pure i else empty
+
+tchar :: Diag e => Char -> IParse k e (Cursor Text) Char
+tchar = satisfy . (==)
+
+match :: Stream t
+      => IParse k e (Cursor t) a
+      -> IParse k e (Cursor t) (t, a)
+match p = IParse \(Cursor pos input) -> do
+  (a, Cursor end rest) <- runIParse p (Cursor pos input)
+  pure ((Stream.taking (end - pos) input, a), Cursor end rest)
