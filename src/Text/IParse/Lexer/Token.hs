@@ -81,6 +81,10 @@ instance Stream Tokens where
   uncons (Tokens vec)           = second Tokens <$> Vector.uncons vec
   taking i (Tokens vec)         = Tokens (Vector.take i vec)
   sizeof (Tokens vec)           = Vector.foldl' (\n (Token _ span) -> n + hi span - lo span) 0 vec
+  spanof (Tokens vec)           = do
+    (Token _ (Span lo _), _) <- Vector.uncons vec
+    (_, Token _ (Span _ hi)) <- Vector.unsnoc vec
+    pure (Span lo hi)
 
 tt :: IParse k e (Cursor Tokens) TokenTree
 tt = (\(Token tt _) -> tt) <$> token
