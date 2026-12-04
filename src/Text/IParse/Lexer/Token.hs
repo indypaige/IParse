@@ -98,5 +98,6 @@ glyph f = is \case
   Glyph g -> f g
   _       -> False
 
-withGlyph :: (Glyph -> a) -> Token -> a
+withGlyph :: (Glyph -> Bool) -> Token -> Bool
 withGlyph f (Token (Glyph g) _) = f g
+withGlyph f _                   = False
