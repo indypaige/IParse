@@ -99,4 +99,4 @@ lexTill :: Diag e => (Char -> Bool) -> Lexer k e (Cursor Tokens)
 lexTill f = region (Tokens . Vector.fromList <$> many (f `thenNot` token')) >>= withStream
 
 lexer :: Diag e => Lexer k e (Cursor Tokens)
-lexer = Tokens . Vector.fromList <$> many token' <* eof >>= withStream
+lexer = region (Tokens . Vector.fromList <$> many token' <* eof) >>= withStream
