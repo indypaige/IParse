@@ -13,36 +13,23 @@ import Control.Monad
 import Data.Functor
 import Text.IParse
 
-data LexError
-  = Unterminated Span
-  | Located Text Span
-  | Message Text
-  deriving ( Show
-           , Ord
-           , Eq
-           )
+type Lexer k e a = IParse k e (Cursor Text) a
 
-instance Diag LexError where
-  withSpan = Located
-  fromText = Message
-
-type Lexer k a = IParse k LexError (Cursor Text) a
-
-between :: Char -> Char -> Lexer k a -> Lexer k a
+between :: Diag e => Char -> Char -> Lexer k e a -> Lexer k e a
 between l r p = tchar l *> p <* closing
   where
     closing = do
       pos <- getPos
-      tchar r <|> fatalWith (Unterminated (Span pos pos))
+      tchar r <|> fatalWith (withSpan "unterminated delimiter" (Span pos pos))
 
-parens, braces, single, quotes, square :: Lexer k a -> Lexer k a
+parens, braces, single, quotes, square :: Diag e => Lexer k e a -> Lexer k e a
 single = between '\'' '\''
 parens = between '(' ')'
 braces = between '{' '}'
 quotes = between '"' '"'
 square = between '[' ']'
 
-tokenTree :: Lexer k TokenTree
+tokenTree :: Diag e => Lexer k e TokenTree
 tokenTree = msum [ number
                  , ident
                  , glyph'
@@ -103,8 +90,8 @@ tokenTree = msum [ number
         alnum = satisfy isAlphaNum
         us    = tchar '_'
 
-token' :: Lexer k Token
+token' :: Diag e => Lexer k e Token
 token' = uncurry Token <$> spanned tokenTree
 
-lexer :: Lexer k Tokens
+lexer :: Diag e => Lexer k e Tokens
 lexer = Tokens . Vector.fromList <$> many token' <* eof
