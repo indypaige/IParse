@@ -84,3 +84,11 @@ thenNot :: (Stream t, Diag e)
 thenNot f p = peek >>= \case
   Just x | f x -> empty
   _            -> p
+
+region :: IParse k e (Cursor t) a
+       -> IParse k e (Cursor t) a
+region p = do
+  pos <- getPos
+  a   <- p
+  mapCursor \c -> c { cursorPos = pos}
+  pure a
