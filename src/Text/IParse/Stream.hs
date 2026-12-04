@@ -12,30 +12,21 @@ class Stream a where
 
   taking :: Int -> a -> a
 
-  sizeof :: a -> Int
-
   length :: Item a -> Int
   length = const 1
 
-  spanof :: a -> Maybe Span
+  sfoldl :: (b -> Item a -> b) -> b -> a -> b
 
 instance Stream [a] where
   type Item [a] = a
 
-  uncons    = List.uncons
-  sizeof    = List.length
-  taking    = List.take
-
-  spanof xs = Just $ Span 0 (sizeof xs)
-  spanof [] = Nothing
+  uncons = List.uncons
+  taking = List.take
+  sfoldl = List.foldl'
 
 instance Stream Text where
   type Item Text = Char
 
-  uncons    = Text.uncons
-  sizeof    = Text.length
-  taking    = Text.take
-
-  spanof xs
-    | Text.null xs = Nothing
-    | otherwise    = Just $ Span 0 (sizeof xs)
+  uncons = Text.uncons
+  taking = Text.take
+  sfoldl = Text.foldl' 
