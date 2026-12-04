@@ -97,3 +97,6 @@ glyph :: Diag e => (Glyph -> Bool) -> IParse k e (Cursor Tokens) Token
 glyph f = is \case
   Glyph g -> f g
   _       -> False
+
+withGlyph :: (Glyph -> a) -> Token -> a
+withGlyph f (Token (Glyph g) _) = f g
