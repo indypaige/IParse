@@ -92,3 +92,8 @@ is f = satisfy (\(Token tt _) -> f tt)
 isNumber :: TokenTree -> Bool
 isNumber (Glyph (Number _)) = True
 isNumber _                  = False
+
+glyph :: Diag e => (Glyph -> Bool) -> IParse k e (Cursor Tokens) Token
+glyph f = is \case
+  Glyph g -> f g
+  _       -> False
