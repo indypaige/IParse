@@ -85,6 +85,12 @@ doParse :: Applicative f
 
 doParse p s = invoke (fst <$> runIParse p s)
 
+liftQCont :: QCont k e e' a -> IParse k e e' t a
+liftQCont q = IParse \t -> (, t) <$> q
+
+liftCont :: Cont e e' f => f a -> IParse (f k) e e' t a
+liftCont = liftQCont . cont
+
 doParsePure :: IParsePure (Result e e' a) e e' t a
          -> t
          -> Result e e' a
