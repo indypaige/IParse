@@ -72,10 +72,10 @@ instance Exception EmptyException
 instance (Exception e, Exception e') => Cont e e' IO where
   cont e = QCont \f g h j ->
                    let m = e <|> throwIO EmptyException
-                   in try @EmptyException (try @e' (try @e m)) >>= \case
-                     Right (Right (Left recoverable)) -> h recoverable
+                   in try @EmptyException (try @e (try @e' m)) >>= \case
+                     Right (Left recoverable) -> h recoverable
+                     Right (Right (Left fatal)) -> j fatal
                      Right (Right (Right result)) -> f result
-                     Right (Left fatal) -> j fatal
                      Left EmptyException -> g
 
   pass k = runQCont k pure empty throwIO throwIO
