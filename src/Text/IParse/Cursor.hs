@@ -107,3 +107,10 @@ single :: (Stream t, Eq (Item t))
        -> IParse k e e' (Cursor t) (Item t)
 
 single = satisfy . (==)
+
+range :: (Stream t, Ord (Item t))
+      => Item t
+      -> Item t
+      -> IParse k e e' (Cursor t) (Item t)
+
+range lo hi = satisfy \c -> lo <= c && c <= hi
