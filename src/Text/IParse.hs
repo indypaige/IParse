@@ -94,6 +94,9 @@ liftCont = liftQCont . cont
 liftQ :: Cont e e f => f a -> IParse (f k) e e t a
 liftQ = liftCont
 
+liftIO :: IO a -> IParse (IO k) IOError IOError t a
+liftIO = liftQ @IOError
+
 doParsePure :: IParsePure (Result e e' a) e e' t a
          -> t
          -> Result e e' a
