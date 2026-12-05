@@ -7,6 +7,7 @@ import Prelude hiding (id, (.))
 import Control.Applicative
 import Text.IParse.Span
 import Control.Category
+import Control.Monad
 import Text.IParse
 
 data Cursor t = Cursor
@@ -95,3 +96,8 @@ tokens :: (Stream t, Eq (Item t))
        -> IParse k e e' (Cursor t) [Item t]
 
 tokens = mapM (satisfy . (==))
+
+oneOf :: (Stream t, Eq (Item t))
+      => [Item t]
+      -> IParse k e e' (Cursor t) (Item t)
+oneOf = msum . fmap (satisfy . (==))
