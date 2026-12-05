@@ -4,7 +4,7 @@ import Effectful.NonDet hiding (Empty)
 import Effectful.Error.Static
 import Data.Functor.Identity
 import Control.Applicative
-import Effectful.Exception
+import Control.Exception
 import Control.Monad
 import Effectful
 import Data.Void
@@ -63,6 +63,22 @@ instance Cont e e' (Result e e') where
   cont Empty       = QCont \_ f _ _ -> f
 
   pass k           = runQCont k Success Empty Failure Fatal
+
+data EmptyException = EmptyException deriving Show
+
+
+instance Exception EmptyException
+
+instance (Exception e, Exception e') => Cont e e' IO where
+  cont e = QCont \f g h j ->
+                   let m = e <|> throwIO EmptyException
+                   in try @EmptyException (try @e' (try @e m)) >>= \case
+                     Right (Right (Left recoverable)) -> h recoverable
+                     Right (Right (Right result)) -> f result
+                     Right (Left fatal) -> j fatal
+                     Left EmptyException -> g
+
+  pass k = runQCont k pure empty throwIO throwIO
 
 instance ( Error e' :> es
          , Error e :> es

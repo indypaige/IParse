@@ -91,6 +91,9 @@ liftQCont q = IParse \t -> (, t) <$> q
 liftCont :: Cont e e' f => f a -> IParse (f k) e e' t a
 liftCont = liftQCont . cont
 
+liftQ :: Cont e e f => f a -> IParse (f k) e e t a
+liftQ = liftCont
+
 doParsePure :: IParsePure (Result e e' a) e e' t a
          -> t
          -> Result e e' a
