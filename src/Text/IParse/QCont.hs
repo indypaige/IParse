@@ -54,6 +54,8 @@ data Result e e' a
            , Eq
            )
 
+type Result' e a = Result e e a
+
 instance Cont e e' (Result e e') where
   cont (Success a) = QCont \f _ _ _ -> f a
   cont (Failure e) = QCont \_ _ f _ -> f e
