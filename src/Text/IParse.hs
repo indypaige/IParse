@@ -118,3 +118,12 @@ lookAhead :: IParse k e e' t a -> IParse k e e' t a
 lookAhead (IParse p) = IParse $ \t ->
                                   QCont $ \f g h j ->
                                             runQCont (p t) (\(a, _) -> f (a, t)) g h j
+
+sepBy :: Alternative f => f a -> f sep -> f [a]
+sepBy p sep = sepBy1 p sep <|> pure []
+
+sepBy1 :: Alternative f => f a -> f sep -> f [a]
+sepBy1 p sep = (:) <$> p <*> many (sep *> p)
+
+sepByEnd :: Alternative f => f a -> f sep -> f [a]
+sepByEnd p sep = sepBy1 p sep <* optional sep <|> pure []
