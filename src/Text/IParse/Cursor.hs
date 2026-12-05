@@ -114,3 +114,18 @@ range :: (Stream t, Ord (Item t))
       -> IParse k e e' (Cursor t) (Item t)
 
 range lo hi = satisfy \c -> lo <= c && c <= hi
+
+digit :: (Stream t, Item t ~ Char)
+      => IParse k e e' (Cursor t) (Item t)
+
+digit = range '0' '9'
+
+alpha :: (Stream t, Item t ~ Char)
+      => IParse k e e' (Cursor t) (Item t)
+
+alpha = range 'A' 'Z' <|> range 'a' 'z'
+
+alnum :: (Stream t, Item t ~ Char)
+      => IParse k e e' (Cursor t) (Item t)
+
+alnum = alpha <|> digit
