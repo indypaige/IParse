@@ -1,9 +1,11 @@
 module Text.IParse.Diag where
 
-import Text.IParse.Stream
+import Text.IParse.Stream hiding (length)
+import Data.Text (Text, pack)
+import Control.Applicative
 import Text.IParse.Cursor
-import Data.Text (Text)
 import Text.IParse.Span
+import Control.Monad
 import Text.IParse
 
 data Failure = Failure Text Span
@@ -25,3 +27,22 @@ eof = do
   case a of
     Nothing -> pure ()
     Just _  -> failWith (diag "expected end of file" span)
+
+bounded :: (Stream t, Diag e)
+        => Int
+        -> Int
+        -> IParse k e e' (Cursor t) a
+        -> IParse k e e' (Cursor t) [a]
+
+bounded lo hi p = do
+  (r, span) <- spanned $ many p
+
+  let len = length r
+
+  when (len < lo) do
+    failWith (diag ("must be at least " <> pack (show lo)) span)
+
+  when (len > hi) do
+    failWith (diag ("must be at most " <> pack (show hi)) span)
+
+  pure r
