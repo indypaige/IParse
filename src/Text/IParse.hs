@@ -107,3 +107,8 @@ skipMany = void . many
 
 skipSome :: Alternative f => f a -> f ()
 skipSome = void . some
+
+lookAhead :: IParse k e e' t a -> IParse k e e' t a
+lookAhead (IParse p) = IParse $ \t ->
+                                  QCont $ \f g h j ->
+                                            runQCont (p t) (\(a, _) -> f (a, t)) g h j
