@@ -37,9 +37,11 @@ default-extensions:
   - GADTs
 
 dependencies:
+  - effectful
   - vector
   - text
   - base
+  - lens
 
 library:
   source-dirs: src

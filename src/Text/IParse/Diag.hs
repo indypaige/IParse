@@ -1,25 +1,21 @@
 module Text.IParse.Diag where
 
-import Data.Text (Text, unpack)
+import Text.IParse.Stream
+import Text.IParse.Cursor
+import Data.Text (Text)
 import Text.IParse.Span
+import Text.IParse
 
-class Diag a where
-  withSpan :: Text -> Span -> a
-  withSpan = const . fromText
-
-  fromText :: Text -> a
-
-instance Diag String where
-  fromText = unpack
+class Diag e where
+  diag :: Text -> Span -> e
 
 instance Diag Text where
-  fromText = id
+  diag x _ = x
 
-data Failure
-  = Located Text Span
-  | Message Text
-  deriving Show
+eof :: (Stream t, Diag e) => IParse k e e' (Cursor t) ()
+eof = do
+  (a, span) <- spanned peek
 
-instance Diag Failure where
-  withSpan = Located
-  fromText = Message
+  case a of
+    Nothing -> pure ()
+    Just _  -> failWith (diag "expected end of file" span)

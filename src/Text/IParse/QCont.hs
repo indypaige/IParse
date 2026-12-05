@@ -1,36 +1,52 @@
 module Text.IParse.QCont where
 
+import Effectful.NonDet hiding (Empty)
+import Effectful.Error.Static
+import Data.Functor.Identity
 import Control.Applicative
+import Effectful.Exception
+import Control.Monad
+import Effectful
+import Data.Void
 
-data QCont k e a = QCont { runQCont :: (a -> k) -> k -> (e -> k) -> (e -> k) -> k }
+data QCont k e e' a = QCont { runQCont :: (a -> k)
+                                       -> k
+                                       -> (e -> k)
+                                       -> (e' -> k)
+                                       -> k
+                            }
 
-throw :: e -> QCont k e a
+class Cont e e' f where
+  cont :: f a -> QCont (f k) e e' a
+  pass :: QCont (f a) e e' a -> f a
+
+throw :: e -> QCont k e e' a
 throw x = QCont \_ _ g _ -> g x
 
-throwFatal :: e -> QCont k e a
+throwFatal :: e' -> QCont k e e' a
 throwFatal x = QCont \_ _ _ g -> g x
 
-instance Alternative (QCont k e) where
+instance Alternative (QCont k e e') where
   empty   = QCont \_ f _ _ -> f
   f <|> g = QCont \h i j k -> runQCont f h (runQCont g h i j k) (\_ -> runQCont g h i j k) k
 
-instance MonadFail (QCont k e) where
+instance MonadFail (QCont k e e') where
   fail _ = empty
 
-instance Applicative (QCont k e) where
-  pure x  = QCont \f _ _ _ -> f x
-  f <*> g = QCont \h i j k -> runQCont f (\f' -> runQCont g (\g' -> h (f' g')) i j k) i j k
+instance Applicative (QCont k e e') where
+   pure x  = QCont \f _ _ _ -> f x
+   f <*> g = QCont \h i j k -> runQCont f (\f' -> runQCont g (\g' -> h (f' g')) i j k) i j k
 
-instance Functor (QCont k e) where
+instance Functor (QCont k e e') where
   fmap f (QCont g) = QCont \h i j k -> g (\a -> h (f a)) i j k
 
-instance Monad (QCont k e) where
+instance Monad (QCont k e e') where
   f >>= g = QCont \h i j k -> runQCont f (\a -> runQCont (g a) h i j k) i j k
 
-data Result e a
+data Result e e' a
   = Success a
   | Failure e
-  | Fatal e
+  | Fatal e'
   | Empty
   deriving ( Functor
            , Show
@@ -38,8 +54,31 @@ data Result e a
            , Eq
            )
 
-invokeUnsafe :: QCont (Result e a) e a -> Result e a
-invokeUnsafe k = runQCont k Success Empty Failure Fatal
+instance Cont e e' (Result e e') where
+  cont (Success a) = QCont \f _ _ _ -> f a
+  cont (Failure e) = QCont \_ _ f _ -> f e
+  cont (Fatal x)   = QCont \_ _ _ f -> f x
+  cont Empty       = QCont \_ f _ _ -> f
 
-wrap :: Either e a -> QCont k e a
-wrap = either throw pure
+  pass k           = runQCont k Success Empty Failure Fatal
+
+instance ( Error e' :> es
+         , Error e :> es
+         , Show e'
+         , Show e
+         ) => Cont e e' (Eff (NonDet : es)) where
+
+  cont m = QCont \f g h j -> do
+    result <- raise $ runNonDet OnEmptyRollback $ catchError @e'
+      (catchError @e (m >>= f) (const h)) (const j)
+
+    either (const g) pure result
+
+  pass k = runQCont k pure empty (throwError @e) (throwError @e')
+
+invoke :: Applicative f => QCont (f (Result e e' a)) e e' a -> f (Result e e' a)
+invoke k = runQCont k
+           (pure . Success)
+           (pure Empty)
+           (pure . Failure)
+           (pure . Fatal)

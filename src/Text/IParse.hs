@@ -3,30 +3,38 @@ module Text.IParse where
 import qualified Data.Bifunctor as Bi
 import qualified Data.Text as Text
 import Prelude hiding (id, (.))
+import Effectful.Error.Static
+import Data.Functor.Identity
 import Control.Applicative
 import Text.IParse.QCont
-import Text.IParse.Diag
 import Data.Text (Text)
 import Control.Category
+import Effectful.NonDet
 import Control.Monad
 import Control.Arrow
 import Data.Either
 import Data.String
+import Effectful
 
-data IParse k e t a = IParse { runIParse :: t -> QCont k e (a, t) }
+data IParse k e e' t a = IParse { runIParse :: t -> QCont k e e' (a, t) }
 
-instance Alternative (IParse k e t) where
+type IParsePure' k e t a = IParse (Identity k) e e t a
+
+type IParsePure k e e' t a = IParse (Identity k) e e' t a
+
+type IParseEff' k es e t a = IParse (Eff es (Result e e k)) e e t a
+
+type IParseEff k es e e' t a = IParse (Eff (NonDet : Error e : Error e' : es) k) e e' t a
+
+instance Alternative (IParse k e e' t) where
   empty   = IParse $ const empty
   f <|> g = IParse ((<|>) <$> runIParse f <*> runIParse g)
 
-instance MonadPlus (IParse k e t) where
+instance MonadPlus (IParse k e e' t) where
   mzero = empty
   mplus = (<|>)
 
-instance Diag e => MonadFail (IParse k e t) where
-  fail s = IParse $ const $ throw (fromText (Text.pack s))
-
-instance Applicative (IParse k e t) where
+instance Applicative (IParse k e e' t) where
   pure x                = IParse \t -> pure (x, t)
 
   IParse f <*> IParse g = IParse \t -> do
@@ -34,22 +42,22 @@ instance Applicative (IParse k e t) where
     (g', t'') <- g t'
     pure (f' g', t'')
 
-instance Functor (IParse k e t) where
+instance Functor (IParse k e e' t) where
   fmap f (IParse g) = IParse \t -> Bi.first f <$> (g t)
 
-instance Monad (IParse k e t) where
+instance Monad (IParse k e e' t) where
   IParse f >>= g = IParse \t -> do
     (a, t') <- f t
     runIParse (g a) t'
 
-instance Category (IParse k e) where
+instance Category (IParse k e x) where
   id                  = IParse \t -> pure (t, t)
   IParse f . IParse g = IParse \t ->
                                  QCont \h i j l ->
                                          runQCont (g t) (\(x, k) ->
                                                            runQCont (f x) (\(y, _) -> h (y, k)) i j l) i j l
 
-instance Arrow (IParse k e) where
+instance Arrow (IParse k e x) where
   arr f = IParse \t -> pure (f t, t)
   IParse f *** IParse g = IParse \(a, b) ->
                                    QCont \h i j k ->
@@ -57,32 +65,34 @@ instance Arrow (IParse k e) where
                                                              runQCont (g b) (\(b', kb) ->
                                                                                h ((a', b'), (ka, kb))) i j k) i j k
 
-parse :: IParse k e t a -> t -> (a -> k) -> k -> (e -> k) -> (e -> k) -> k
+parse :: IParse k e e' t a
+      -> t
+      -> (a -> k)
+      -> k
+      -> (e -> k)
+      -> (e' -> k)
+      -> k
+
 parse p s = runQCont (runIParse p s) . (. fst)
 
-doParse :: IParse (Result e a) e t a -> t -> Result e a
-doParse p s = invokeUnsafe (fst <$> runIParse p s)
+doParseCont :: Cont e e' f => IParse (f a) e e' t a -> t -> f a
+doParseCont p s = pass (fst <$> runIParse p s)
 
-failWith :: e -> IParse k e t a
-failWith e = IParse $ const $ throw e
+doParse :: Applicative f
+        => IParse (f (Result e e' a)) e e' t a
+        -> t
+        -> f (Result e e' a)
 
-fatalWith :: e -> IParse k e t a
-fatalWith e = IParse $ const $ throwFatal e
+doParse p s = invoke (fst <$> runIParse p s)
 
-try :: Diag e => IParse k e t a -> IParse k e t (Maybe a)
-try p = (Just <$> p) <|> pure Nothing
+doParsePure :: IParsePure (Result e e' a) e e' t a
+         -> t
+         -> Result e e' a
 
-orFatal :: Diag e => IParse k e t a -> e -> IParse k e t a
-p `orFatal` e = p <|> fatalWith e
+doParsePure = (runIdentity .) . doParse
 
-sepBy :: Alternative m => m a -> m sep -> m [a]
-sepBy p sep = sepBy1 p sep <|> pure []
+failWith :: e -> IParse k e e' t a
+failWith = IParse . const . throw
 
-sepBy1 :: Alternative m => m a -> m sep -> m [a]
-sepBy1 p sep = (:) <$> p <*> many (sep *> p)
-
-sepEndBy :: Alternative f => f a -> f sep -> f [a]
-sepEndBy p sep = sepEndBy1 p sep <|> pure []
-
-sepEndBy1 :: Alternative f => f a -> f sep -> f [a]
-sepEndBy1 p sep = (:) <$> p <*> many (sep *> p) <* optional sep
+fatalWith :: e' -> IParse k e e' t a
+fatalWith = IParse . const . throwFatal

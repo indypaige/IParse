@@ -13,8 +13,6 @@ library
       Text.IParse
       Text.IParse.Cursor
       Text.IParse.Diag
-      Text.IParse.Lexer
-      Text.IParse.Lexer.Token
       Text.IParse.QCont
       Text.IParse.Span
       Text.IParse.Stream
@@ -56,6 +54,8 @@ library
       GADTs
   build-depends:
       base
+    , effectful
+    , lens
     , text
     , vector
   default-language: Haskell2010
