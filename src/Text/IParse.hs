@@ -96,3 +96,14 @@ failWith = IParse . const . throw
 
 fatalWith :: e' -> IParse k e e' t a
 fatalWith = IParse . const . throwFatal
+
+manyTill :: Alternative f => f a -> f b -> f [a]
+manyTill p p' = f
+  where
+    f = (p' *> pure []) <|> ((:) <$> p <*> f)
+
+skipMany :: Alternative f => f a -> f ()
+skipMany = void . many
+
+skipSome :: Alternative f => f a -> f ()
+skipSome = void . some
