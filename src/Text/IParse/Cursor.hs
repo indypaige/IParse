@@ -27,6 +27,12 @@ match p = IParse \(Cursor pos input) -> do
   (a, Cursor end rest) <- runIParse p (Cursor pos input)
   pure ((Stream.taking (end - pos) input, a), Cursor end rest)
 
+recognize :: Stream t
+          => IParse k e e' (Cursor t) a
+          -> IParse k e e' (Cursor t) t
+
+recognize = fmap fst . match
+
 spanned :: forall k e e' t a. Stream t
         => IParse k e e' (Cursor t) a
         -> IParse k e e' (Cursor t) (a, Span)
