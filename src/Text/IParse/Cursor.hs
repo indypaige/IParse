@@ -78,3 +78,9 @@ region p = do
   a   <- p
   mapCursor (cursorPos .~ pos)
   pure a
+
+takeWhile :: Stream t
+          => (Item t -> Bool)
+          -> IParse k e e' (Cursor t) [Item t]
+
+takeWhile f = many (satisfy f)
