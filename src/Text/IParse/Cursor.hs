@@ -101,3 +101,9 @@ oneOf :: (Stream t, Eq (Item t))
       => [Item t]
       -> IParse k e e' (Cursor t) (Item t)
 oneOf = msum . fmap (satisfy . (==))
+
+single :: (Stream t, Eq (Item t))
+       => Item t
+       -> IParse k e e' (Cursor t) (Item t)
+
+single = satisfy . (==)
