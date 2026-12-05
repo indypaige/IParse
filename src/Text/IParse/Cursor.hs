@@ -89,3 +89,9 @@ takeWhile1 :: Stream t
           => (Item t -> Bool)
           -> IParse k e e' (Cursor t) [Item t]
 takeWhile1 f = some (satisfy f)
+
+tokens :: (Stream t, Eq (Item t))
+       => [Item t]
+       -> IParse k e e' (Cursor t) [Item t]
+
+tokens = mapM (satisfy . (==))
