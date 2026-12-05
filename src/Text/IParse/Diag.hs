@@ -6,8 +6,14 @@ import Data.Text (Text)
 import Text.IParse.Span
 import Text.IParse
 
+data Failure = Failure Text Span
+  deriving Show
+
 class Diag e where
   diag :: Text -> Span -> e
+
+instance Diag Failure where
+  diag = Failure
 
 instance Diag Text where
   diag x _ = x
