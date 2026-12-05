@@ -28,13 +28,18 @@ eof = do
     Nothing -> pure ()
     Just _  -> failWith (diag "expected end of file" span)
 
-bounded :: (Stream t, Diag e)
+bounded :: (Stream t, Diag e, Diag e')
         => Int
         -> Int
         -> IParse k e e' (Cursor t) a
         -> IParse k e e' (Cursor t) [a]
 
 bounded lo hi p = do
+  (_, s) <- spanned peek
+
+  when (lo > hi) do
+    fatalWith (diag "lo is greater than hi" s)
+
   (r, span) <- spanned $ many p
 
   let len = length r
