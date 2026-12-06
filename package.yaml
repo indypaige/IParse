@@ -38,7 +38,6 @@ default-extensions:
 
 dependencies:
   - effectful
-  - vector
   - text
   - base
   - lens
