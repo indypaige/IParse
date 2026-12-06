@@ -96,12 +96,16 @@ instance Arrow (IParse k e x) where
                                                              runQCont (g b) (\(b', kb) ->
                                                                                h ((a', b'), (ka, kb))) i j k) i j k
 
+instance ArrowApply (IParse k e x) where
+  app = IParse \(p, b) -> (\(c, b') -> (c, (p, b'))) <$> runIParse p b
+
 -- | Runs a parser using four continuations for its possible outcomes
 --
 -- The continuations handle success, empty failure, recoverable failure, and fatal failure, respectively
 parse :: IParse k e e' t a
       -> t
       -> (a -> k)
+
       -> k
       -> (e -> k)
       -> (e' -> k)
