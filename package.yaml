@@ -37,6 +37,7 @@ default-extensions:
   - GADTs
 
 dependencies:
+  - bytestring
   - effectful
   - text
   - base

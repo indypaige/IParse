@@ -55,6 +55,7 @@ library
       GADTs
   build-depends:
       base
+    , bytestring
     , effectful
     , lens
     , text

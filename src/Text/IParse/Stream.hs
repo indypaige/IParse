@@ -1,9 +1,12 @@
 module Text.IParse.Stream where
 
+import qualified Data.ByteString as ByteString
 import qualified Data.List as List
 import qualified Data.Text as Text
+import Data.ByteString (ByteString)
 import Data.Text (Text)
 import Text.IParse.Span
+import Data.Word
 
 -- | A stream of items that can be consumed incrementally
 class Stream a where
@@ -40,3 +43,10 @@ instance Stream Text where
   uncons = Text.uncons
   taking = Text.take
   sfoldl = Text.foldl'
+
+instance Stream ByteString where
+  type Item ByteString = Word8
+
+  uncons = ByteString.uncons
+  taking = ByteString.take
+  sfoldl = ByteString.foldl'
