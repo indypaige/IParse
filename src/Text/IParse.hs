@@ -16,14 +16,42 @@ import Data.Either
 import Data.String
 import Effectful
 
+-- | A parser that consumes input of type @t@ and produces a value of type @a@
+--
+-- Parsing is represented using @QCont@, providing the four possible outcomes:
+--
+-- * Success
+-- * Empty
+-- * Recoverable failure
+-- * Fatal failure
+--
+-- And it's type parameters represent:
+--
+-- * @k@ - the final continuation type
+-- * @e@ - the recoverable error type
+-- * @e'@ - the fatal error type
+-- * @t@ - the input type
+-- * @a@ - the successful result type
 data IParse k e e' t a = IParse { runIParse :: t -> QCont k e e' (a, t) }
 
+-- | A pure parser with a unified error type
 type IParsePure' k e t a = IParse (Identity k) e e t a
 
+-- | A pure parser with distinct recoverable and fatal error types
 type IParsePure k e e' t a = IParse (Identity k) e e' t a
 
+-- | An effectful parser with a unified error type
+--
+-- When using this parser, @Result@ owns control flow
 type IParseEff' k es e t a = IParse (Eff es (Result e e k)) e e t a
 
+-- | An effectful parser with distinct recoverable and fatal errors
+--
+-- When using this parser, the effects own control flow using:
+--
+-- * @NonDet@
+-- * @Error e@
+-- * @Error e'@
 type IParseEff k es e e' t a = IParse (Eff (NonDet : Error e : Error e' : es) k) e e' t a
 
 instance Alternative (IParse k e e' t) where
@@ -65,6 +93,9 @@ instance Arrow (IParse k e x) where
                                                              runQCont (g b) (\(b', kb) ->
                                                                                h ((a', b'), (ka, kb))) i j k) i j k
 
+-- | Runs a parser using four continuations for its possible outcomes
+--
+-- The continuations handle success, empty failure, recoverable failure, and fatal failure, respectively
 parse :: IParse k e e' t a
       -> t
       -> (a -> k)
@@ -75,9 +106,11 @@ parse :: IParse k e e' t a
 
 parse p s = runQCont (runIParse p s) . (. fst)
 
+-- | Runs a parser using the underlying computation's interpreter
 doParseCont :: Cont e e' f => IParse (f a) e e' t a -> t -> f a
 doParseCont p s = pass (fst <$> runIParse p s)
 
+-- | Runs a parser and capture its outcomes as a @Result@
 doParse :: Applicative f
         => IParse (f (Result e e' a)) e e' t a
         -> t
@@ -85,51 +118,70 @@ doParse :: Applicative f
 
 doParse p s = invoke (fst <$> runIParse p s)
 
+-- | Lifts a continuation into a parser without modifying the input
 liftQCont :: QCont k e e' a -> IParse k e e' t a
 liftQCont q = IParse \t -> (, t) <$> q
 
+-- | Lifts a computation into a parser
 liftCont :: Cont e e' f => f a -> IParse (f k) e e' t a
 liftCont = liftQCont . cont
 
+-- | Lifts a computation with a unified error type
 liftQ :: Cont e e f => f a -> IParse (f k) e e t a
 liftQ = liftCont
 
+-- | Lifts an IO action into a parser
+--
+-- IO exceptions are used as both the recoverable and fatal error types.
+-- With the @IO@ instance of @Cont@, @IOError@ is classified as a fatal
+-- failure.
 liftIO :: IO a -> IParse (IO k) IOError IOError t a
 liftIO = liftQ @IOError
 
+-- | Run a pure parser
 doParsePure :: IParsePure (Result e e' a) e e' t a
          -> t
          -> Result e e' a
 
 doParsePure = (runIdentity .) . doParse
 
+-- | Raises a recoverable parser failure
 failWith :: e -> IParse k e e' t a
 failWith = IParse . const . throw
 
+-- | Raises a fatal parser failure
 fatalWith :: e' -> IParse k e e' t a
 fatalWith = IParse . const . throwFatal
 
+-- | Returns a parser until a terminating parser succeeds
 manyTill :: Alternative f => f a -> f b -> f [a]
 manyTill p p' = f
   where
     f = (p' *> pure []) <|> ((:) <$> p <*> f)
 
+-- | Repeats a parser zero or more times, discarding its results
 skipMany :: Alternative f => f a -> f ()
 skipMany = void . many
 
+-- | Repeats a parser one or more times, discarding its results
 skipSome :: Alternative f => f a -> f ()
 skipSome = void . some
 
+-- | Runs a parser without consuming its input
 lookAhead :: IParse k e e' t a -> IParse k e e' t a
 lookAhead (IParse p) = IParse $ \t ->
                                   QCont $ \f g h j ->
                                             runQCont (p t) (\(a, _) -> f (a, t)) g h j
 
+-- | Parses zero or more occurrences of @p@ seperated by @sep@
 sepBy :: Alternative f => f a -> f sep -> f [a]
 sepBy p sep = sepBy1 p sep <|> pure []
 
+-- | Parses one or more occurrences of @p@ seperated by @sep@
 sepBy1 :: Alternative f => f a -> f sep -> f [a]
 sepBy1 p sep = (:) <$> p <*> many (sep *> p)
 
+-- | Parses one or more occurrences of @p@ seperated by @sep@
+-- with a possible trailing @sep@
 sepByEnd :: Alternative f => f a -> f sep -> f [a]
 sepByEnd p sep = sepBy1 p sep <* optional sep <|> pure []

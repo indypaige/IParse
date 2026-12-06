@@ -8,10 +8,13 @@ import Text.IParse.Span
 import Control.Monad
 import Text.IParse
 
+-- | A parsing failure containing an error message and source span
 data Failure = Failure Text Span
   deriving Show
 
+-- | Defines how to construct an error value from a message and a source span
 class Diag e where
+  -- | Constructs a diagnostic from an error message and a source span
   diag :: Text -> Span -> e
 
 instance Diag Failure where
@@ -20,6 +23,8 @@ instance Diag Failure where
 instance Diag Text where
   diag x _ = x
 
+-- | Succeeds when the stream is at the end of input
+-- Otherwise, raises a recoverable failure
 eof :: (Stream t, Diag e) => IParse k e e' (Cursor t) ()
 eof = do
   (a, span) <- spanned peek
@@ -28,6 +33,15 @@ eof = do
     Nothing -> pure ()
     Just _  -> failWith (diag "expected end of file" span)
 
+-- | Parses a bounded number of occurrences of a parser
+--
+-- The resulting list must contain at least @lo@ and at
+-- most @hi@ successful parses.
+--
+-- Raises a fatal failure if @lo@ is greater than @hi@.
+--
+-- Raises a recoverable failure if the resulting list
+-- falls outside the specified bounds
 bounded :: (Stream t, Diag e, Diag e')
         => Int
         -> Int

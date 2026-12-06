@@ -9,6 +9,19 @@ import Control.Monad
 import Effectful
 import Data.Void
 
+-- | A continuation type containing four continuations:
+--
+-- * Success
+-- * Empty
+-- * Recoverable Failure
+-- * Fatal Failure
+--
+-- Where the type parameters represent:
+--
+-- * @k@ - the final continuation type
+-- * @e@ - the recoverable error type
+-- * @e'@ - the fatal error type
+-- * @a@ - the success value type
 data QCont k e e' a = QCont { runQCont :: (a -> k)
                                        -> k
                                        -> (e -> k)
@@ -16,13 +29,26 @@ data QCont k e e' a = QCont { runQCont :: (a -> k)
                                        -> k
                             }
 
+-- | A class of types that can be represented by @QCont@
+--
+-- Provides operations for converting a computation into
+-- a continuation and  interpreting a  continuation into
+-- the underlying computation
+--
+-- * @e@ - the recoverable error type
+-- * @e'@ - the fatal error type
+-- * @f@ - the underlying computation
 class Cont e e' f where
   cont :: f a -> QCont (f k) e e' a
   pass :: QCont (f a) e e' a -> f a
 
+-- | Raises a recoverable failure
 throw :: e -> QCont k e e' a
 throw x = QCont \_ _ g _ -> g x
 
+-- | Raises a fatal failure
+--
+-- This aborts parsing and cannot be recovered
 throwFatal :: e' -> QCont k e e' a
 throwFatal x = QCont \_ _ _ g -> g x
 
@@ -43,6 +69,10 @@ instance Functor (QCont k e e') where
 instance Monad (QCont k e e') where
   f >>= g = QCont \h i j k -> runQCont f (\a -> runQCont (g a) h i j k) i j k
 
+-- | The result of a parsing operation
+--
+-- It mirrors the @QCont@ by introducing four
+-- variants equivalent to the continuations
 data Result e e' a
   = Success a
   | Failure e
@@ -65,7 +95,6 @@ instance Cont e e' (Result e e') where
   pass k           = runQCont k Success Empty Failure Fatal
 
 data EmptyException = EmptyException deriving Show
-
 
 instance Exception EmptyException
 
@@ -94,6 +123,9 @@ instance ( Error e' :> es
 
   pass k = runQCont k pure empty (throwError @e) (throwError @e')
 
+-- | Invokes a continuation where @k@ is @f (Result e e' a)@
+--
+-- Captures outcomes of an effectful computation as a @Result@
 invoke :: Applicative f => QCont (f (Result e e' a)) e e' a -> f (Result e e' a)
 invoke k = runQCont k
            (pure . Success)

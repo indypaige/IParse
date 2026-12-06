@@ -5,16 +5,24 @@ import qualified Data.Text as Text
 import Data.Text (Text)
 import Text.IParse.Span
 
+-- | A stream of items that can be consumed incrementally
 class Stream a where
+  -- | The type of items contained in the stream
   type Item a
 
+  -- | Extracts the next item and the remaining stream
   uncons :: a -> Maybe (Item a, a)
 
+  -- | Takes at most the specified number of items from the stream
   taking :: Int -> a -> a
 
+  -- | Returns the length of an item
+  --
+  -- Defaults to @1@
   length :: Item a -> Int
   length = const 1
 
+  -- | A strict left fold over the items of a stream
   sfoldl :: (b -> Item a -> b) -> b -> a -> b
 
 instance Stream [a] where
@@ -29,4 +37,4 @@ instance Stream Text where
 
   uncons = Text.uncons
   taking = Text.take
-  sfoldl = Text.foldl' 
+  sfoldl = Text.foldl'
