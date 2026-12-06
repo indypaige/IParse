@@ -34,6 +34,9 @@ import Effectful
 -- * @a@ - the successful result type
 data IParse k e e' t a = IParse { runIParse :: t -> QCont k e e' (a, t) }
 
+-- | A parser with a unified error type
+type IParse' k e t a = IParse k e e t a
+
 -- | A pure parser with a unified error type
 type IParsePure' k e t a = IParse (Identity k) e e t a
 

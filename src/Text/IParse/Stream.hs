@@ -13,7 +13,9 @@ class Stream a where
   -- | Extracts the next item and the remaining stream
   uncons :: a -> Maybe (Item a, a)
 
-  -- | Takes at most the specified number of items from the stream
+  -- | Takes at most the specified number of units from the stream
+  --
+  -- The unit must be the same unit used in @length@
   taking :: Int -> a -> a
 
   -- | Returns the length of an item
