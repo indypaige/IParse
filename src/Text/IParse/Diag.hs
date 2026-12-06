@@ -65,3 +65,6 @@ bounded lo hi p = do
     failWith (diag ("must be at most " <> pack (show hi)) span)
 
   pure r
+
+instance (Stream t, Diag e) => MonadFail (IParse k e e' (Cursor t)) where
+  fail s = spanned peek >>= \(_, span) -> failWith (diag (pack s) span)
