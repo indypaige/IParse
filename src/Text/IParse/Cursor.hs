@@ -62,6 +62,10 @@ peek = IParse \c@(Cursor p t) -> pure (fst <$> uncons t, c)
 satisfy :: Stream t => (Item t -> Bool) -> IParse k e e' (Cursor t) (Item t)
 satisfy f = token >>= \i -> if f i then pure i else empty
 
+-- | Returns the mapped stream from @t@ to @a@
+mapStream :: (t -> a) -> IParse k e e' (Cursor t) (Cursor a)
+mapStream f = (cursorRem %~ f) <$> id
+
 withStream :: a -> IParse k e e' (Cursor t) (Cursor a)
 withStream t = (cursorRem .~ t) <$> id
 
