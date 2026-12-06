@@ -200,3 +200,13 @@ pfix :: forall e e' f k a t. LiftQ e e' f
      -> IParse k e e' t a
 
 pfix f = IParse (qfix . flip (runIParse . f . fst . succQ @e @e'))
+
+-- | ArrowLoop analogue
+ploop :: forall e e' f k b c d. LiftQ e e' f
+      => IParse (f ((c, d), (b, d))) e e' (b, d) (c, d)
+      -> IParse k e e' b c
+
+ploop (IParse p) = IParse \b -> f <$> qfix @e @e' @f \fa ->
+                                                       p (b, snd (fst (succQ @e @e' fa)))
+  where
+    f ((c, _), (b, _)) = (c, b)
