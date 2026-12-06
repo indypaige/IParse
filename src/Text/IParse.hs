@@ -2,6 +2,7 @@ module Text.IParse where
 
 import qualified Data.Bifunctor as Bi
 import qualified Data.Text as Text
+import Effectful.NonDet (NonDet)
 import Prelude hiding (id, (.))
 import Effectful.Error.Static
 import Data.Functor.Identity
@@ -9,11 +10,11 @@ import Control.Applicative
 import Text.IParse.QCont
 import Data.Text (Text)
 import Control.Category
-import Effectful.NonDet
 import Control.Monad
 import Control.Arrow
 import Data.Either
 import Data.String
+import Data.Maybe
 import Effectful
 
 -- | A parser that consumes input of type @t@ and produces a value of type @a@
@@ -134,8 +135,8 @@ liftCont :: Cont e e' f => f a -> IParse (f k) e e' t a
 liftCont = liftQCont . cont
 
 -- | Lifts a computation with a unified error type
-liftQ :: Cont e e f => f a -> IParse (f k) e e t a
-liftQ = liftCont
+liftCont' :: Cont e e f => f a -> IParse (f k) e e t a
+liftCont' = liftCont
 
 -- | Lifts an IO action into a parser
 --
@@ -143,7 +144,7 @@ liftQ = liftCont
 -- With the @IO@ instance of @Cont@, @IOError@ is classified as a fatal
 -- failure.
 liftIO :: IO a -> IParse (IO k) IOError IOError t a
-liftIO = liftQ @IOError
+liftIO = liftCont'
 
 -- | Run a pure parser
 doParsePure :: IParsePure (Result e e' a) e e' t a
@@ -192,3 +193,10 @@ sepBy1 p sep = (:) <$> p <*> many (sep *> p)
 -- with a possible trailing @sep@
 sepByEnd :: Alternative f => f a -> f sep -> f [a]
 sepByEnd p sep = sepBy1 p sep <* optional sep <|> pure []
+
+-- | Fix-point combinator for IParse
+pfix :: forall e e' f k a t. LiftQ e e' f
+     => (a -> IParse (f (a, t)) e e' t a)
+     -> IParse k e e' t a
+
+pfix f = IParse (qfix . flip (runIParse . f . fst . succQ @e @e'))

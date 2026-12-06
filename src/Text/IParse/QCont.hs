@@ -28,7 +28,13 @@ data QCont k e e' a = QCont { runQCont :: (a -> k)
                                        -> (e' -> k)
                                        -> k
                             }
-
+-- | A class of types that can be lifted into a continuation of any type
+class Cont e e' f => LiftQ e e' f where
+  -- | Lift @f a@ into @QCont@ 
+  liftQ :: f a -> QCont k e e' a
+  -- | Extract a success value
+  succQ :: f a -> a
+ 
 -- | A class of types that can be represented by @QCont@
 --
 -- Provides operations for converting a computation into
@@ -39,7 +45,9 @@ data QCont k e e' a = QCont { runQCont :: (a -> k)
 -- * @e'@ - the fatal error type
 -- * @f@ - the underlying computation
 class Cont e e' f where
+  -- | Lifts a computation into the continuation
   cont :: f a -> QCont (f k) e e' a
+  -- | Executes a continuation into a computation
   pass :: QCont (f a) e e' a -> f a
 
 -- | Raises a recoverable failure
@@ -86,13 +94,17 @@ data Result e e' a
 
 type Result' e a = Result e e a
 
-instance Cont e e' (Result e e') where
-  cont (Success a) = QCont \f _ _ _ -> f a
-  cont (Failure e) = QCont \_ _ f _ -> f e
-  cont (Fatal x)   = QCont \_ _ _ f -> f x
-  cont Empty       = QCont \_ f _ _ -> f
+instance LiftQ e e' (Result e e') where
+  liftQ (Success a) = QCont \f _ _ _ -> f a
+  liftQ (Failure e) = QCont \_ _ f _ -> f e
+  liftQ (Fatal x)   = QCont \_ _ _ f -> f x
+  liftQ Empty       = QCont \_ f _ _ -> f
 
-  pass k           = runQCont k Success Empty Failure Fatal
+  succQ (Success a) = a
+
+instance Cont e e' (Result e e') where
+  cont   = liftQ
+  pass k = runQCont k Success Empty Failure Fatal
 
 data EmptyException = EmptyException deriving Show
 
@@ -132,3 +144,6 @@ invoke k = runQCont k
            (pure Empty)
            (pure . Failure)
            (pure . Fatal)
+
+qfix :: LiftQ e e' f => (f a -> QCont (f a) e e' a) -> QCont k e e' a
+qfix f = let fa = pass (f fa) in liftQ fa

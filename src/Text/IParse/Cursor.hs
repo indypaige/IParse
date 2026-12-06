@@ -5,6 +5,7 @@ import Text.IParse.Stream (Stream(..))
 import Control.Lens hiding (uncons)
 import Prelude hiding (id, (.))
 import Control.Applicative
+import Text.IParse.QCont
 import Text.IParse.Span
 import Control.Category
 import Control.Monad
