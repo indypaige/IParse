@@ -7,6 +7,7 @@ module Text.IParse
   , module Text.IParse.Diag
   , module Text.IParse.Cut
   , module Text.IParse.QCont
+  , module Text.IParse.Circ
   ) where
 
 import Text.IParse.Iterator.Simple
@@ -14,6 +15,7 @@ import Text.IParse.Internal
 import Text.IParse.Stream
 import Text.IParse.Iterator
 import Text.IParse.QCont
+import Text.IParse.Circ
 import Text.IParse.Span
 import Text.IParse.Diag
 import Text.IParse.Cut
