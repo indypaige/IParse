@@ -2,8 +2,8 @@ module Text.IParse.Diag where
 
 import Text.IParse.Stream hiding (length)
 import Data.Text (Text, pack)
+import Text.IParse.Iterator
 import Control.Applicative
-import Text.IParse.Cursor
 import Text.IParse.Span
 import Control.Monad
 import Text.IParse
@@ -25,7 +25,7 @@ instance Diag Text where
 
 -- | Succeeds when the stream is at the end of input
 -- Otherwise, raises a recoverable failure
-eof :: (Stream t, Diag e) => IParse k e e' (Cursor t) ()
+eof :: (Iter f a, Diag e) => IParse k e e' (f a) ()
 eof = do
   (a, span) <- spanned peek
 
@@ -42,11 +42,11 @@ eof = do
 --
 -- Raises a recoverable failure if the resulting list
 -- falls outside the specified bounds
-bounded :: (Stream t, Diag e, Diag e')
+bounded :: (Iter f a, Diag e, Diag e')
         => Int
         -> Int
-        -> IParse k e e' (Cursor t) a
-        -> IParse k e e' (Cursor t) [a]
+        -> IParse k e e' (f a) b
+        -> IParse k e e' (f a) [b]
 
 bounded lo hi p = do
   (_, s) <- spanned peek
@@ -66,5 +66,5 @@ bounded lo hi p = do
 
   pure r
 
-instance (Stream t, Diag e) => MonadFail (IParse k e e' (Cursor t)) where
+instance (Iter f a, Diag e) => MonadFail (IParse k e e' (f a)) where
   fail s = spanned peek >>= \(_, span) -> failWith (diag (pack s) span)

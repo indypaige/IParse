@@ -100,6 +100,20 @@ instance Arrow (IParse k e x) where
 instance ArrowApply (IParse k e x) where
   app = IParse \(p, b) -> (\(c, b') -> (c, (p, b'))) <$> runIParse p b
 
+instance ArrowZero (IParse k e x) where
+  zeroArrow = empty
+
+instance ArrowChoice (IParse k e e') where
+  left (IParse p) = IParse \case
+    Right d -> QCont \f _ _ _ -> f (Right d, Right d)
+    Left  b -> QCont \f g h j -> runQCont
+                                 (p b)
+                                 (\(c, b') -> f (Left c, Left b'))
+                                 g h j
+
+instance ArrowPlus (IParse k e e') where
+  l <+> r = l <|> r
+
 -- | Runs a parser using four continuations for its possible outcomes
 --
 -- The continuations handle success, empty failure, recoverable failure, and fatal failure, respectively
@@ -210,3 +224,6 @@ ploop (IParse p) = IParse \b -> f <$> qfix @e @e' @f \fa ->
                                                        p (b, snd (fst (succQ @e @e' fa)))
   where
     f ((c, _), (b, _)) = (c, b)
+
+liftMaybe :: Alternative f => Maybe a -> f a
+liftMaybe = maybe empty pure

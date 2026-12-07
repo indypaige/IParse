@@ -145,5 +145,6 @@ invoke k = runQCont k
            (pure . Failure)
            (pure . Fatal)
 
+-- | Fix-point for QCont
 qfix :: LiftQ e e' f => (f a -> QCont (f a) e e' a) -> QCont k e e' a
 qfix f = let fa = pass (f fa) in liftQ fa

@@ -6,6 +6,7 @@ import qualified Data.Text as Text
 import Data.ByteString (ByteString)
 import Data.Text (Text)
 import Text.IParse.Span
+import Data.Bifunctor
 import Data.Word
 
 -- | A stream of items that can be consumed incrementally

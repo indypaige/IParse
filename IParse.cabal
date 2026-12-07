@@ -11,9 +11,9 @@ build-type:     Simple
 library
   exposed-modules:
       Text.IParse
-      Text.IParse.Cursor
       Text.IParse.Cut
       Text.IParse.Diag
+      Text.IParse.Iterator
       Text.IParse.QCont
       Text.IParse.Span
       Text.IParse.Stream
