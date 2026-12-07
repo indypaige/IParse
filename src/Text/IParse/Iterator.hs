@@ -8,6 +8,7 @@ import Prelude hiding (id, (.))
 import Effectful.Error.Static
 import Text.IParse.Internal
 import Control.Applicative
+import Text.IParse.QCont
 import Control.Category
 import Text.IParse.Span
 import Control.Monad
@@ -139,6 +140,12 @@ type Parse' k e a b = forall f. Iter f a => IParse' k e (f a) b
 -- | Parser with any Iterator
 type Parse k e e' a b = forall f. Iter f a => IParse k e e' (f a) b
 
+-- | Parser with its iterator carried in the continuation, and unified error types
+type ParseWith' k e a b = forall f. Iter f a => IParse' (Result e e (b, f a)) e (f a) b
+
+-- | Parser with its iterator carried in the continuation, and distinct error types
+type ParseWith k e e' a b = forall f. Iter f a => IParse (Result e e' (b, f a)) e e' (f a) b
+
 -- | Pure parser with any Iterator
 type ParsePure' k e a b = forall f. Iter f a => IParsePure' k e (f a) b
 
@@ -158,3 +165,10 @@ type ParseEff' k es e t a = IParse (Eff es (Result e e k)) e e t a
 -- * @Error e@
 -- * @Error e'@
 type ParseEff k es e e' t a = IParse (Eff (NonDet : Error e : Error e' : es) k) e e' t a
+
+-- | Runs a parser that carries it's iterator return its parsed result
+doParse' :: Iter f t
+            => IParse (Result e e' (a, f t)) e e' (f t) a
+            -> f t
+            -> Result e e' a
+doParse' p s = fst <$> pass (runIParse p s)
