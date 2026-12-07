@@ -1,7 +1,7 @@
 module Text.IParse.Iterator.Simple where
 
 import Text.IParse.Iterator
-import Text.IParse
+import Text.IParse.Internal
 
 -- | The simplest kind of Iterator
 --

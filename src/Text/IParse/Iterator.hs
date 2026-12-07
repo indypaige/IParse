@@ -3,11 +3,11 @@ module Text.IParse.Iterator where
 import qualified Text.IParse.Stream as Stream
 import Text.IParse.Stream (Stream(..))
 import Prelude hiding (id, (.))
+import Text.IParse.Internal
 import Control.Applicative
 import Control.Category
 import Text.IParse.Span
 import Control.Monad
-import Text.IParse
 
 -- | Iterable cursors
 class Functor f => Iterator f where

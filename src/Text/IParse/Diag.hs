@@ -2,11 +2,11 @@ module Text.IParse.Diag where
 
 import Text.IParse.Stream hiding (length)
 import Data.Text (Text, pack)
+import Text.IParse.Internal
 import Text.IParse.Iterator
 import Control.Applicative
 import Text.IParse.Span
 import Control.Monad
-import Text.IParse
 
 -- | A parsing failure containing an error message and source span
 data Failure = Failure Text Span

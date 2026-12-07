@@ -1,7 +1,7 @@
 module Text.IParse.Cut where
 
+import Text.IParse.Internal
 import Text.IParse.QCont
-import Text.IParse
 
 -- | Cut a recoverable error producing a fatal error
 class Cut e e' where

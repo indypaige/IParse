@@ -13,6 +13,7 @@ library
       Text.IParse
       Text.IParse.Cut
       Text.IParse.Diag
+      Text.IParse.Internal
       Text.IParse.Iterator
       Text.IParse.Iterator.Simple
       Text.IParse.QCont
