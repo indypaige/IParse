@@ -225,5 +225,6 @@ ploop (IParse p) = IParse \b -> f <$> qfix @e @e' @f \fa ->
   where
     f ((c, _), (b, _)) = (c, b)
 
+-- | Lift a @Maybe@ into the @f@
 liftMaybe :: Alternative f => Maybe a -> f a
 liftMaybe = maybe empty pure

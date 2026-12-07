@@ -28,6 +28,7 @@ data QCont k e e' a = QCont { runQCont :: (a -> k)
                                        -> (e' -> k)
                                        -> k
                             }
+
 -- | A class of types that can be lifted into a continuation of any type
 class Cont e e' f => LiftQ e e' f where
   -- | Lift @f a@ into @QCont@ 

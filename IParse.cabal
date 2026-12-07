@@ -11,6 +11,7 @@ build-type:     Simple
 library
   exposed-modules:
       Text.IParse
+      Text.IParse.Circ
       Text.IParse.Cut
       Text.IParse.Diag
       Text.IParse.Internal
@@ -60,5 +61,7 @@ library
     , bytestring
     , effectful
     , lens
+    , tasty
+    , tasty-hunit
     , text
   default-language: Haskell2010
