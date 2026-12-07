@@ -1,8 +1,10 @@
 module Text.IParse.Circ where
 
+import Text.IParse.Internal
+import Text.IParse.Iterator
 import Control.Applicative
+import Text.IParse.QCont
 import Control.Arrow
-import Text.IParse
 import Data.Char
 
 -- | A class of types that can answer to @Result@
