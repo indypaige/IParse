@@ -83,8 +83,8 @@ instance Monad (QCont k e e') where
 -- variants equivalent to the continuations
 data Result e e' a
   = Success a
-  | Failure e
   | Fatal e'
+  | Fail e
   | Empty
   deriving ( Functor
            , Show
@@ -96,15 +96,15 @@ type Result' e a = Result e e a
 
 instance LiftQ e e' (Result e e') where
   liftQ (Success a) = QCont \f _ _ _ -> f a
-  liftQ (Failure e) = QCont \_ _ f _ -> f e
   liftQ (Fatal x)   = QCont \_ _ _ f -> f x
+  liftQ (Fail e)    = QCont \_ _ f _ -> f e
   liftQ Empty       = QCont \_ f _ _ -> f
 
   succQ (Success a) = a
 
 instance Cont e e' (Result e e') where
   cont   = liftQ
-  pass k = runQCont k Success Empty Failure Fatal
+  pass k = runQCont k Success Empty Fail Fatal
 
 data EmptyException = EmptyException deriving Show
 
@@ -142,7 +142,7 @@ invoke :: Applicative f => QCont (f (Result e e' a)) e e' a -> f (Result e e' a)
 invoke k = runQCont k
            (pure . Success)
            (pure Empty)
-           (pure . Failure)
+           (pure . Fail)
            (pure . Fatal)
 
 -- | Fix-point for QCont

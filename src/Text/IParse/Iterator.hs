@@ -2,12 +2,16 @@ module Text.IParse.Iterator where
 
 import qualified Text.IParse.Stream as Stream
 import Text.IParse.Stream (Stream(..))
+import Text.IParse.QCont (Result)
+import Effectful.NonDet (NonDet)
 import Prelude hiding (id, (.))
+import Effectful.Error.Static
 import Text.IParse.Internal
 import Control.Applicative
 import Control.Category
 import Text.IParse.Span
 import Control.Monad
+import Effectful
 
 -- | Iterable cursors
 class Functor f => Iterator f where
@@ -128,3 +132,29 @@ range :: (Iter f a, Ord (Item a))
       -> IParse k e e' (f a) (Item a)
 
 range lo hi = satisfy \c -> lo <= c && c <= hi
+
+-- | Parser with any Iterator and a unified error type
+type Parse' k e a b = forall f. Iter f a => IParse' k e (f a) b
+
+-- | Parser with any Iterator
+type Parse k e e' a b = forall f. Iter f a => IParse k e e' (f a) b
+
+-- | Pure parser with any Iterator
+type ParsePure' k e a b = forall f. Iter f a => IParsePure' k e (f a) b
+
+-- | Pure parser with any Iterator
+type ParsePure k e e' a b = forall f. Iter f a => IParsePure k e e' (f a) b
+
+-- | An effectful parser with any Iterator and a unified error type
+--
+-- When using this parser, @Result@ owns control flow
+type ParseEff' k es e t a = IParse (Eff es (Result e e k)) e e t a
+
+-- | An effectful parser with any Iterator and distinct recoverable and fatal errors
+--
+-- When using this parser, the effects own control flow using:
+--
+-- * @NonDet@
+-- * @Error e@
+-- * @Error e'@
+type ParseEff k es e e' t a = IParse (Eff (NonDet : Error e : Error e' : es) k) e e' t a
