@@ -140,6 +140,13 @@ doParse :: Applicative f
 
 doParse p s = invoke (fst <$> runIParse p s)
 
+-- | Run a pure parser
+doParsePure :: IParsePure (Result e e' a) e e' t a
+         -> t
+         -> Result e e' a
+
+doParsePure = (runIdentity .) . doParse
+
 -- | Lifts a continuation into a parser without modifying the input
 liftQCont :: QCont k e e' a -> IParse k e e' t a
 liftQCont q = IParse \t -> (, t) <$> q
@@ -159,13 +166,6 @@ liftCont' = liftCont
 -- failure.
 liftIO :: IO a -> IParse (IO k) IOError IOError t a
 liftIO = liftCont'
-
--- | Run a pure parser
-doParsePure :: IParsePure (Result e e' a) e e' t a
-         -> t
-         -> Result e e' a
-
-doParsePure = (runIdentity .) . doParse
 
 -- | Raises a recoverable parser failure
 failWith :: e -> IParse k e e' t a

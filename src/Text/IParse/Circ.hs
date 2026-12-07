@@ -59,3 +59,41 @@ type ParseA e e' t a = forall f k. (Iter f t, Answer (a, f t) e e' k) => IParse 
 
 -- | Parser with any Iterator, any answer context, and a unified error type
 type ParseA' e t a = forall f k. (Iter f t, Answer (a, f t) e e k) => IParse k e e (f t) a
+
+-- | Runs a parser with an answer context
+doParseAnswer :: IParseAnswer (Result e e' (a, t)) e e' t a
+              -> t
+              -> Result e e' (a, t)
+doParseAnswer p s = answer (runIParse p s)
+
+-- | Runs a parser with an answer context and unified error types
+doParseAnswer' :: IParseAnswer' (Result e e (a, t)) e t a
+               -> t
+               -> Result e e (a, t)
+doParseAnswer' = doParseAnswer
+
+-- | Runs a parser with any answer context
+doAParse :: forall e e' t a. AParser e e' t a
+         -> t
+         -> Result e e' (a, t)
+doAParse p s = answer (runIParse (p :: IParse (Result e e' (a, t)) e e' t a) s)
+
+-- | Runs a parser with any answer context and unified error types
+doAParse' :: forall e t a. AParser' e t a
+          -> t
+          -> Result e e (a, t)
+doAParse' = doAParse
+
+-- | Runs a parser with any iterator and answer context
+doParseA :: forall e e' f t a. Iter f t
+         => ParseA e e' t a
+         -> f t
+         -> Result e e' (a, f t)
+doParseA p s = answer (runIParse (p :: IParse (Result e e' (a, f t)) e e' (f t) a) s)
+
+-- | Runs a parser with any iterator, answer context, and unified errors
+doParseA' :: forall e f t a. Iter f t
+          => ParseA' e t a
+          -> f t
+          -> Result e e (a, f t)
+doParseA' = doParseA
