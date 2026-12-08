@@ -1,4 +1,4 @@
-cabal-version: 1.12
+cabal-version: 1.18
 
 -- This file has been generated from package.yaml by hpack version 0.38.3.
 --
@@ -6,7 +6,19 @@ cabal-version: 1.12
 
 name:           IParse
 version:        0.0.0
+synopsis:       Composable parsing abstractions
+description:    A parsing library built around composable, expressive,
+                parsing abstractions
+homepage:       https://github.com/indypaige/IParse
+bug-reports:    https://github.com/indypaige/IParse/issues
+author:         Indy Paige
+maintainer:     pan@indypaige.gay
+copyright:      Copyright (c) 2026-2027 Indy Paige
+license:        MIT
+license-file:   LICENSE
 build-type:     Simple
+extra-doc-files:
+    README.md
 
 library
   exposed-modules:
@@ -57,11 +69,8 @@ library
       Arrows
       GADTs
   build-depends:
-      base
+      base >=4.21 && <5
     , bytestring
     , effectful
-    , lens
-    , tasty
-    , tasty-hunit
     , text
   default-language: Haskell2010

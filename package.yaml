@@ -1,4 +1,23 @@
 name: IParse
+
+copyright: Copyright (c) 2026-2027 Indy Paige
+synopsis: Composable parsing abstractions
+maintainer: pan@indypaige.gay
+author: Indy Paige
+
+bug-reports: https://github.com/indypaige/IParse/issues
+homepage: https://github.com/indypaige/IParse
+
+license-file: LICENSE
+license: MIT
+
+description: |
+  A parsing library built around composable, expressive,
+  parsing abstractions
+
+extra-doc-files :
+  - README.md
+  
 spec-version: 0.36.0
 
 default-extensions:
@@ -37,13 +56,10 @@ default-extensions:
   - GADTs
 
 dependencies:
-  - tasty-hunit
+  - base >= 4.21 && < 5
   - bytestring
   - effectful
-  - tasty
   - text
-  - base
-  - lens
 
 library:
   source-dirs: src
