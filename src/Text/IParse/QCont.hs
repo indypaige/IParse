@@ -22,12 +22,12 @@ import Data.Void
 -- * @e@ - the recoverable error type
 -- * @e'@ - the fatal error type
 -- * @a@ - the success value type
-data QCont k e e' a = QCont { runQCont :: (a -> k)
-                                       -> k
-                                       -> (e -> k)
-                                       -> (e' -> k)
-                                       -> k
-                            }
+newtype QCont k e e' a = QCont { runQCont :: (a -> k)
+                                          -> k
+                                          -> (e -> k)
+                                          -> (e' -> k)
+                                          -> k
+                               }
 
 -- | A class of types that can be lifted into a continuation of any type
 class Cont e e' f => LiftQ e e' f where
