@@ -75,3 +75,57 @@ library
     , effectful
     , text
   default-language: Haskell2010
+
+test-suite IParse
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+      IParse
+  hs-source-dirs:
+      tests
+  default-extensions:
+      GeneralizedNewtypeDeriving
+      UndecidableSuperClasses
+      TypeFamilyDependencies
+      FunctionalDependencies
+      MultiParamTypeClasses
+      UndecidableInstances
+      AllowAmbiguousTypes
+      ScopedTypeVariables
+      StandaloneDeriving
+      DerivingStrategies
+      OverloadedStrings
+      FlexibleInstances
+      TypeApplications
+      FlexibleContexts
+      RecordWildCards
+      PatternSynonyms
+      ConstraintKinds
+      TemplateHaskell
+      BlockArguments
+      KindSignatures
+      NamedFieldPuns
+      DeriveFunctor
+      TypeOperators
+      DeriveGeneric
+      TupleSections
+      ViewPatterns
+      TypeFamilies
+      LambdaCase
+      RankNTypes
+      PolyKinds
+      DataKinds
+      Arrows
+      GADTs
+  build-depends:
+      IParse
+    , QuickCheck
+    , base >=4.21 && <5
+    , bytestring
+    , effectful
+    , quickcheck-unicode
+    , tasty
+    , tasty-hunit
+    , tasty-quickcheck
+    , text
+  default-language: Haskell2010

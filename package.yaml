@@ -64,5 +64,17 @@ dependencies:
   - effectful
   - text
 
+tests:
+  IParse:
+    main: Main.hs
+    source-dirs: tests
+    dependencies:
+      - quickcheck-unicode
+      - tasty-quickcheck
+      - tasty-hunit
+      - QuickCheck
+      - IParse
+      - tasty
+  
 library:
   source-dirs: src
