@@ -33,7 +33,7 @@ import Effectful
 -- * @e'@ - the fatal error type
 -- * @t@ - the input type
 -- * @a@ - the successful result type
-data IParse k e e' t a = IParse { runIParse :: t -> QCont k e e' (a, t) }
+newtype IParse k e e' t a = IParse { runIParse :: t -> QCont k e e' (a, t) }
 
 -- | A parser with a unified error type
 type IParse' k e t a = IParse k e e t a
