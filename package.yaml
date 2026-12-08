@@ -11,11 +11,14 @@ homepage: https://github.com/indypaige/IParse
 license-file: LICENSE
 license: MIT
 
+version: 0.1.0.0
+
 description: |
   A parsing library built around composable, expressive,
   parsing abstractions
 
-extra-doc-files :
+extra-doc-files:
+  - CHANGELOG.md
   - README.md
   
 spec-version: 0.36.0
