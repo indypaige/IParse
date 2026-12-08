@@ -10,7 +10,7 @@ import Data.Text (Text)
 import Control.Arrow
 import Data.Char
 
--- | Repeatedly applies a parser using its previous successful result as input
+-- | Repeatedly applies a parser using its previous successful parser as input
 --
 -- Iteration stops when no further progress can be made
 circ :: Iter f t
