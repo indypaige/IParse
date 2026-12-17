@@ -5,12 +5,14 @@ module Text.IParse
   , module Text.IParse.Span
   , module Text.IParse.Iterator.Simple
   , module Text.IParse.Diag
+  , module Text.IParse.Char
   , module Text.IParse.Cut
   , module Text.IParse.QCont
   , module Text.IParse.Circ
   ) where
 
 import Text.IParse.Iterator.Simple
+import Text.IParse.Char
 import Text.IParse.Internal
 import Text.IParse.Stream
 import Text.IParse.Iterator

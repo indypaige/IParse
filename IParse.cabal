@@ -24,6 +24,7 @@ extra-doc-files:
 library
   exposed-modules:
       Text.IParse
+      Text.IParse.Char
       Text.IParse.Circ
       Text.IParse.Cut
       Text.IParse.Diag
