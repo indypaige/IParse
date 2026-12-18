@@ -151,6 +151,14 @@ doParsePure = (runIdentity .) . doParse
 liftQCont :: QCont k e e' a -> IParse k e e' t a
 liftQCont q = IParse \t -> (, t) <$> q
 
+-- | Lifts a monad of a result into the continuation
+liftK :: Monad m => m (Result e e' a) -> IParse (m (Result e e' k)) e e' t a
+liftK m = liftQCont $ QCont \h i j k -> m >>= \case
+  Success k' -> h k'
+  Fatal   e  -> k e
+  Fail    e  -> j e
+  Empty      -> i
+
 -- | Lifts a computation into a parser
 liftCont :: Cont e e' f => f a -> IParse (f k) e e' t a
 liftCont = liftQCont . cont
